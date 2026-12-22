@@ -19,7 +19,7 @@
        const cancel=()=>controller.abort();
        if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});
        try{
-       const response=await network('./'+name,{signal:controller.signal,cache:(name==='key.bin'||name==='library.bin')?'no-store':'default',redirect:'error',mode:'same-origin'});
+       const response=await network('./'+name+((name==='key.bin'||name==='library.bin')?'?r=4':''),{signal:controller.signal,cache:(name==='key.bin'||name==='library.bin')?'no-store':'default',redirect:'error',mode:'same-origin'});
        if(!response.ok)throw Error('http');
        const bytes=new Uint8Array(await response.arrayBuffer());
        if(bytes.length<29)throw Error('response');
