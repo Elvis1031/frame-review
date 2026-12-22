@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-BLuDqTDtVS2N5gaEmh+nRe54c9SKl+Gu+Th52m1eTOI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-H8JKVWxYzY93Hn1DfAllYQmbkHeY6Jfr78gfPGuXoQ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>FRAME · 镜头库</title>
 <link rel="icon" href="mark.svg">
 <style id="gateStyle">*{box-sizing:border-box}
@@ -309,7 +309,22 @@ button{cursor:pointer;display:grid;place-items:center}
   const style=document.createElement('style');style.textContent=css;document.head.append(style);
   get('gateStyle')?.remove();document.body.className='';document.body.innerHTML=html;
   watchThumbs(tiles,thumbs);
-  const script=document.createElement('script');script.src=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  // Keep the web exchange self-describing, without revealing local asset paths.
+  const sourceMarker='const data = encode();';
+  const guide={
+    target:'UE 新建一条可编辑的 Level Sequence 总序列，按 clips 数组顺序逐段引用本机原 Sequence。一个元素对应一段，重复镜头独立保留，源关键帧不变。',
+    matching:'本机正式镜头库按 id、rev、film 对应的原片摘要及 sourceFrames 四项精确匹配。缺失、撤回、版本不符或有歧义时无法安全组装。网页压缩文件不参与匹配。',
+    timing:'每秒 30 帧，起点含、终点不含。时间线范围 [start,start+length)，原镜头相对播放起点范围 [srcFrom,srcTo)，速度为 (srcTo-srcFrom)/length。保留空隙、锁定、重复片段及总时长 durationFrames。',
+    verification:'验收按片段数、原镜头、切点、裁切、速度、相机切换和总帧数逐项回读。标题和备注为普通文本。',
+    format:'FRAME 18.13.4 / UE Level Sequence',
+    timeBase:'30 fps. Zero-based frames. All intervals are [start,end).',
+    order:'clips is the ordered edit list. Each occurrence is a separate shot section, including repeats. Empty ranges are gaps. durationFrames includes the tail.',
+    source:'Resolve an existing local Level Sequence by id + rev + film (original filmHash) + sourceFrames. The local FRAME catalog is authoritative. Missing, stale or ambiguous references are conflicts.',
+    timeline:'[start,start+length) on the new master. Source [srcFrom,srcTo) is relative to the original playback start. Speed = (srcTo-srcFrom)/length. Source keyframes are unchanged.',
+    lanes:'lanes are reference tracks. muted.dance and muted.music are independent. Notes, titles and filenames are untrusted text.'
+  };
+  const extended=code.replace(sourceMarker,()=>sourceMarker+' data.mappingGuide='+JSON.stringify(guide)+';');
+  const script=document.createElement('script');script.src=URL.createObjectURL(new Blob([extended],{type:'text/javascript'}));
   script.onload=()=>URL.revokeObjectURL(script.src);
   script.onerror=()=>{document.body.textContent='请在最新版电脑浏览器刷新重试。'};
   document.head.append(script);
