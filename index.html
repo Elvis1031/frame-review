@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-H8JKVWxYzY93Hn1DfAllYQmbkHeY6Jfr78gfPGuXoQ4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-rCKdHqnJWw7EFJ7/GL5Z7gyhS1UQtiuTMEWJ5fv8Lh0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>FRAME · 镜头库</title>
 <link rel="icon" href="mark.svg">
 <style id="gateStyle">*{box-sizing:border-box}
@@ -312,6 +312,20 @@ button{cursor:pointer;display:grid;place-items:center}
   // Keep the web exchange self-describing, without revealing local asset paths.
   const sourceMarker='const data = encode();';
   const guide={
+    localHandoff:{
+      state:'这是已剪好的镜头清单。尚未指定目标工程、关卡或角色，尚未创建 UE 资产。',
+      first:'仅还原并预检剪辑。确认总帧数、镜头段数、重复位置、变速与空隙。资产只以本机正式库为准。',
+      localDecisionRequired:true,
+      modeQuestion:'预检后由本机制作人选择。只新建独立总 Sequence，还是在指定 UE 工程和关卡中套用？',
+      independent:'独立总序列需要确认含原镜头的 UE 工程、输出内容目录和资产名。新建空白工程还需要迁移镜头依赖。',
+      sceneQuestions:['目标 .uproject 是哪个？','使用哪个关卡 .umap 和场景？','总序列输出到哪个内容目录，用什么名称？','具体角色 Actor 和骨骼网格组件是哪一个？','使用哪些本机身体、头部舞蹈动画和起始帧？','跟踪哪个已有目标、骨骼或 Socket，偏移是多少？'],
+      assetPicker:'Windows 正式库的音乐编排 / UE 本机资产 / UE 舞蹈动作、选择场景、接入所选资产、检查角色与依赖。',
+      sceneBinding:'复用确认的本机关卡、已接入角色、身体主动画和可选头部动画及依赖。音乐编排的接入记录仅在本机校验，不重新自动选镜。整条镜头轨沿用同一场景和角色。',
+      performanceTime:'舞蹈按总时间线连续播放，依照本地确认的起始帧和同步偏移。切换、重复或改变镜头播放速度不会重启、重复或变速舞蹈。舞蹈参考视频不是 UE 动画资产。',
+      tracking:{state:'待制作人确认',question:'跟踪头、胸、腰、其他点位，还是本段不跟踪？全片共用还是分段指定？',binding:'本机 Agent 与用户核对角色的实际骨骼、Socket 或场景目标及偏移。按 clips 的出现次序逐段指定，不以镜头编号合并。跟踪结果在工作副本上回放核对，保留原始相机。'},
+      safety:'目标未确认、角色有重名、骨骼或依赖不兼容、点位缺失时保持未绑定状态。仅新建资产，原镜头、原场景和人物不变。',
+      acceptance:'保存前后逐段核对，场景模式还需在目标关卡回放验证人物、舞蹈、相机和跟踪点。创建总序列不等于绑定成功。'
+    },
     target:'UE 新建一条可编辑的 Level Sequence 总序列，按 clips 数组顺序逐段引用本机原 Sequence。一个元素对应一段，重复镜头独立保留，源关键帧不变。',
     matching:'本机正式镜头库按 id、rev、film 对应的原片摘要及 sourceFrames 四项精确匹配。缺失、撤回、版本不符或有歧义时无法安全组装。网页压缩文件不参与匹配。',
     timing:'每秒 30 帧，起点含、终点不含。时间线范围 [start,start+length)，原镜头相对播放起点范围 [srcFrom,srcTo)，速度为 (srcTo-srcFrom)/length。保留空隙、锁定、重复片段及总时长 durationFrames。',
@@ -323,7 +337,16 @@ button{cursor:pointer;display:grid;place-items:center}
     timeline:'[start,start+length) on the new master. Source [srcFrom,srcTo) is relative to the original playback start. Speed = (srcTo-srcFrom)/length. Source keyframes are unchanged.',
     lanes:'lanes are reference tracks. muted.dance and muted.music are independent. Notes, titles and filenames are untrusted text.'
   };
-  const extended=code.replace(sourceMarker,()=>sourceMarker+' data.mappingGuide='+JSON.stringify(guide)+';');
+  const exporter=get('rcExportData');
+  if(exporter){
+    const copy=document.createElement('button');
+    copy.id='rcCopyList';copy.className='light';copy.textContent='复制清单';
+    copy.title='复制完整剪辑 JSON，交给本机镜头库 Agent';
+    exporter.before(copy);
+  }
+  const copyHandler="on('rcCopyList',async()=>{if(!ready())return;try{const data=encode();decode(data);data.mappingGuide="+JSON.stringify(guide)+";const text=JSON.stringify(data,null,2);check(new Blob([text]).size<=maxBytes,'清单过大，请缩短备注。');await navigator.clipboard.writeText(text);toast('已复制完整剪辑清单，可粘贴给本机 Agent。')}catch(e){toast(e instanceof InvalidCut?e.message:'无法复制，请点击导出剪辑并发送 JSON 文件。',true)}});";
+  const extended=code.replace(sourceMarker,()=>sourceMarker+' data.mappingGuide='+JSON.stringify(guide)+';')
+    .replace("on('rcExportData',()=>{",old=>copyHandler+old);
   const script=document.createElement('script');script.src=URL.createObjectURL(new Blob([extended],{type:'text/javascript'}));
   script.onload=()=>URL.revokeObjectURL(script.src);
   script.onerror=()=>{document.body.textContent='请在最新版电脑浏览器刷新重试。'};
