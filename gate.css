@@ -1,0 +1,46 @@
+*{box-sizing:border-box}
+body{margin:0;background:#101113;color:#f4f3f0;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color-scheme:dark}
+#welcome{display:flex;flex-direction:column;min-height:100dvh;padding:clamp(20px,4vw,54px) 6vw;--gold:#ffb45b;--line:#323337}
+.top,.word,.base,.eyebrow,.field{display:flex;align-items:center}
+.word{gap:12px;font:800 21px/1 Arial;letter-spacing:.1em}
+.top,.base{justify-content:space-between;gap:22px}
+.top>span,.base,.eyebrow,small{font:12px/1.5 ui-monospace,monospace;letter-spacing:.09em;color:#9a9da4}
+.base div{flex:auto;height:1px;background:var(--line)}
+section{display:grid;grid-template-columns:1.16fr 1fr;align-items:center;gap:clamp(45px,8.5vw,130px);width:min(1050px,100%);margin:auto;padding:65px 0}
+.viewfinder{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1.16;background:radial-gradient(ellipse at center,transparent 30%,#101113 74%),repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 8.333%),repeating-linear-gradient(0deg,#ffffff08 0 1px,transparent 1px 10%)}
+.viewfinder i{width:22px;height:22px;position:absolute;border:solid #737577;border-width:1px 0 0 1px;left:0;top:0}
+.viewfinder i:nth-of-type(2){left:auto;right:0;transform:rotate(90deg)}
+.viewfinder i:nth-of-type(3){left:auto;top:auto;right:0;bottom:0;transform:rotate(180deg)}
+.viewfinder i:nth-of-type(4){top:auto;bottom:0;transform:rotate(270deg)}
+small{position:absolute;font-size:11px;bottom:12px;left:15px}
+small:last-child{left:auto;right:15px}
+.lens,.inner,.ticks{position:absolute;aspect-ratio:1;width:67%;border-radius:50%}
+.ticks{width:74%;background:repeating-conic-gradient(from 0deg,#a0a3a8 0deg .25deg,transparent .25deg 3deg);mask:radial-gradient(transparent 66%,black 66.5%)}
+.lens{display:grid;place-items:center;border:1px solid #666a70;box-shadow:inset 0 0 0 8px #111214,inset 0 0 0 9px #393b40;background:radial-gradient(closest-side,#111214 45%,transparent 46%),repeating-conic-gradient(from 30deg,#242526,#151618 44deg,#424245 45deg);overflow:hidden}
+.inner{width:55%;border:1px solid #58595b;background:radial-gradient(circle at 36% 28%,#453c3133,transparent 55%),#101113;box-shadow:0 0 0 6px #101113,0 0 0 7px #333}
+.cross{position:relative;display:grid;place-items:center;width:6%;aspect-ratio:1}
+.cross:before,.cross:after{content:"";position:absolute;width:100%;height:1px;background:var(--gold)}
+.cross:after{transform:rotate(90deg)}
+.eyebrow{color:var(--gold);font-size:14px;gap:10px}
+.eyebrow span{background:currentColor;width:19px;height:2px}
+h1{font-size:clamp(30px,3.1vw,44px);line-height:1.3;letter-spacing:.025em;margin:14px 0}
+form{width:min(100%,400px);margin:auto}
+p{color:#b8bbc1;margin:0 0 30px;line-height:1.8}
+label{font-size:14px;display:block;margin-bottom:8px}
+.field{background:#1b1c1f;border:1px solid #414347;border-radius:8px;overflow:hidden}
+.field:focus-within{border-color:var(--gold)}
+input,button{font:inherit;color:inherit;border:0;background:none}
+input{padding:13px 0 13px 15px;min-width:0;flex:auto;outline:none}
+input::placeholder{color:#898c92}
+button{cursor:pointer;display:grid;place-items:center}
+#peek{color:#b5b8bf;width:48px;height:48px}
+#slash{display:none}
+#phrase[type=text]+button #slash{display:block}
+#enter{width:100%;font-weight:650;color:#161410;background:var(--gold);padding:13px;border-radius:8px;margin:16px 0 12px}
+#enter:hover{background:#ffc377}
+#enter:disabled{opacity:.66;cursor:wait}
+#notice{text-align:center;color:#9fa2aa;font-size:14px;min-height:24px}
+#notice.bad{color:#ffae96}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:0}.viewfinder{display:none}.top>span,.base{font-size:10px}.base{gap:12px}form{max-width:390px}}
+
+@media(max-width:520px){#welcome{padding:24px 7vw;min-height:100vh;min-height:100svh}.word{font-size:18px;gap:9px}.word img{width:28px;height:28px}.top{gap:8px}.top>span{letter-spacing:.045em}section{padding:36px 0}form{min-width:0}h1{font-size:28px;margin:10px 0}p{font-size:15px;margin-bottom:23px}.base{letter-spacing:.035em}#notice{font-size:13px}}
